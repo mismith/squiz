@@ -1,0 +1,17 @@
+{
+  "hosting": {
+    "site": "mismith-squiz",
+    "public": "build",
+    "ignore": [
+      "firebase*.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
