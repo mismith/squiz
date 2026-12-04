@@ -11,7 +11,7 @@
     "@material-ui/core": "^4.0.0",
     "@material-ui/icons": "^4.0.0",
     "@material-ui/lab": "^4.0.0-alpha.56",
-    "firebase": "^8.0.2",
+    "firebase": "^13.4.0",
     "node-sass": "npm:sass@1.32.13",
     "nosleep.js": "^0.9.0",
     "react": "^16.8.6",
