@@ -7,6 +7,12 @@
 - The old node-sass package is aliased to Dart Sass to preserve the old build API on supported Node.
 - Deploy the consolidated site: `npx -y firebase-tools@latest deploy --project firebase-mismith --config firebase.consolidated.json --only hosting`.
 - Spotify provider changes need separate validation: the preserved client uses the retired implicit grant flow, and new preview origins need registered callbacks. Do not silently replace the game or its music source.
-- The owner approved preserving existing Spotify/gameplay limitations and repairing gameplay separately. The original Hosting/custom domain now serves this migrated build; anonymous joining passed. Retain its source project until remaining data dependencies and hostname retirement are resolved.
-- `firebase.cutover.json` updates only the original Hosting site when explicitly deployed with `--project squiz-9a2c0`; do not deploy legacy backend rules.
+- The owner approved preserving existing Spotify/gameplay limitations and repairing gameplay separately. The consolidated Hosting site serves the migrated build; the original source project and friendly hostname have been retired.
+- `firebase.cutover.json` is historical. Deploy only the consolidated Hosting site; do not restore the retired project or deploy legacy backend rules.
 - Keep data exports, provider secrets, and backups out of Git.
+
+## Security maintenance (December 2026)
+
+- Canonical shared rules and tests: [mismith/archive](https://github.com/mismith/archive/blob/main/DATABASE_SECURITY.md). Public previews remain available; account secrets and emails are private.
+- Owner Google sign-in (`murray@mismith.info`) permits editing preserved data. Visitors can create records owned by their anonymous Firebase identity; retain ownership metadata when saving.
+- Keep the repository archived after authorized maintenance.

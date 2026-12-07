@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useListVals, useObject } from 'react-firebase-hooks/database';
 import firebase from 'firebase/app';
 import 'firebase/database';
+import 'firebase/auth';
 
 export const config = {
   apiKey: 'AIzaSyBS0BG6UMr_sfYHr0-CjCcKxMKwcOcCJKw',
@@ -13,6 +14,13 @@ export const config = {
   appId: '1:668345313266:web:87c15ac57100ece8c26d6b',
 };
 export const app = firebase.initializeApp(config);
+export const isOwner = user => !!user && ((user.email === 'murray@mismith.info' && user.emailVerified) || user.uid === 'facebook:120605287');
+export const authReady = new Promise((resolve, reject) => {
+  const stop = app.auth().onAuthStateChanged(user => {
+    stop();
+    if (user) resolve(user); else app.auth().signInAnonymously().then(result => resolve(result.user), reject);
+  }, reject);
+});
 
 export const { ServerValue } = firebase.database;
 export const database = app.database();

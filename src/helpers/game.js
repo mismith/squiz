@@ -2,7 +2,7 @@ import { useListVals } from 'react-firebase-hooks/database';
 import { createLocalStorageStateHook } from 'use-local-storage-state';
 import weightedRandom from 'weighted-random';
 
-import { refs, keyField, ServerValue } from './firebase';
+import firebase, { refs, keyField, ServerValue } from './firebase';
 import * as audio from './audio';
 import { SETTINGS } from './settings';
 
@@ -119,6 +119,7 @@ export function generateGameID() {
 export async function startGame(gameID) {
   return refs.game(gameID).set({ // NB: set()
     timestamp: ServerValue.TIMESTAMP,
+    ownerUid: (await refs.game(gameID).once('value')).val()?.ownerUid || firebase.auth().currentUser.uid,
   });
 }
 export async function restartGame(gameID) {
@@ -158,10 +159,10 @@ export async function removePlayer(gameID, playerID) {
 }
 
 export async function startRound(gameID, playlistID) {
-  return refs.rounds(gameID).push({
-    playlistID,
-    timestamp: ServerValue.TIMESTAMP,
-  });
+  const round = refs.rounds(gameID).push();
+  await firebase.database().ref('squiz/round-games').child(round.key).set(gameID);
+  await round.set({playlistID, timestamp: ServerValue.TIMESTAMP});
+  return round;
 }
 export async function endRound(gameID, roundID) {
   return refs.round(gameID, roundID).update({

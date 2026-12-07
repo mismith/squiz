@@ -17,7 +17,7 @@ import Loader from './Loader';
 import useRouteParams from '../hooks/useRouteParams';
 import useHasInteracted from '../hooks/useHasInteracted';
 import { SETTINGS } from '../helpers/settings';
-import { refs, keyField, ServerValue, useLatestObjectVal } from '../helpers/firebase';
+import firebase, { refs, keyField, ServerValue, useLatestObjectVal } from '../helpers/firebase';
 import {
   loadCategory,
   loadPlaylist,
@@ -166,7 +166,10 @@ export default function TrackList() {
       timestamp: ServerValue.TIMESTAMP,
     };
     // @TODO: avoid/prevent duplicates, and maybe also avoid leaks by trimming this?
-    await refs.tracks(trackRoundID).push(newTrack);
+    const trackRef = refs.tracks(trackRoundID).push();
+    const mappedGameID = (await firebase.database().ref('squiz/round-games').child(trackRoundID).once('value')).val();
+    await firebase.database().ref('squiz/track-games').child(trackRef.key).set(mappedGameID);
+    await trackRef.set(newTrack);
   };
   const next = async () => {
     audio.stop();

@@ -14,7 +14,7 @@ import Shuffle from '@material-ui/icons/Shuffle';
 import SpotifyButton from '../components/SpotifyButton';
 import SpotifyLoginButton from '../components/SpotifyLoginButton';
 import About from '../components/About';
-import { refs, ServerValue } from '../helpers/firebase';
+import firebase, { refs, ServerValue, isOwner } from '../helpers/firebase';
 import { login, retrieveAccessToken } from '../helpers/spotify';
 import { gameIDRegex, generateGameID, startGame } from '../helpers/game';
 import useRandomName from '../hooks/useRandomName';
@@ -79,10 +79,11 @@ export default function Lobby() {
     };
     const playerData = {
       name: trimmedPlayerName,
+      ownerUid: firebase.auth().currentUser.uid,
       timestamp: ServerValue.TIMESTAMP,
     };
     let playerID;
-    if (storedPlayerID && Object.keys(players).find(key => key === storedPlayerID)) {
+    if (storedPlayerID && players[storedPlayerID]?.ownerUid === firebase.auth().currentUser.uid) {
       if (playerUsingNameID && playerUsingNameID !== storedPlayerID) {
         return handleDuplicateName();
       }
@@ -120,7 +121,7 @@ export default function Lobby() {
     if (hostGameID) {
       const game = (await refs.game(hostGameID).once('value')).val();
       if (game) {
-        if (!game.completed) {
+        if (!game.completed && (game.ownerUid === firebase.auth().currentUser.uid || isOwner(firebase.auth().currentUser))) {
           // game exists and is still in progress, so resume
           newGameID = hostGameID;
         }
